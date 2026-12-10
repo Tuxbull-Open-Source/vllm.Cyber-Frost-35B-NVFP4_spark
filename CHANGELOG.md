@@ -12,3 +12,9 @@ All notable changes to this repository are documented here.
 - Scripts: `download_model.sh` (pinned revision + SHA-256), `vllm-serve.sh`,
   `vllm.service`, `test_vllm.sh`.
 - Publisher benchmark imagery under `assets/`.
+
+## 2026-12-10 — Docs correction
+
+- Clarified image/architecture note: `vllm/vllm-openai:qwen4` is a multi-arch manifest
+  (`linux/arm64` + `linux/amd64`); DGX Spark pulls arm64 automatically. Pin the digest or
+  a locally re-tagged copy via `IMAGE=`. (Earlier "x86-first / build arm64" wording was imprecise.)

@@ -149,7 +149,7 @@ full 922-item STEM/Code/Sec suite + blind compliance evaluation, 0 judge errors)
 
 ## Known Issues
 
-- **ARM64 build required:** the model card's `vllm/vllm-openai:qwen4` tag is x86-first. On GB10 you need an ARM64 build of the same vLLM commit (`0.1.dev26393+gf247de72b`). Set `IMAGE=` in `vllm-serve.sh` accordingly.
+- **Multi-arch image — pin the digest:** `vllm/vllm-openai:qwen4` is a **multi-arch manifest list** (index `sha256:63a160da…`) containing both `linux/arm64` (`sha256:d835af2c…`) and `linux/amd64` (`sha256:5db74326…`). On DGX Spark (`aarch64`) Docker pulls the arm64 variant automatically — no emulation and **no custom build needed**. Because a tag can move, pin the digest (`IMAGE=vllm/vllm-openai:qwen4@sha256:d835af2c…`) or use a locally re-tagged verified copy (this deployment re-tagged the arm64 variant as `qwen4-verified:arm64`, image ID `sha256:b20a53a6…`). Set `IMAGE=` in `vllm-serve.sh` to select the exact build; verify with `docker buildx imagetools inspect vllm/vllm-openai:qwen4`.
 - **Quantization is auto-detected:** `config.json` carries `quantization_config` (NVFP4 experts + FP8 PLE). Do **not** add `--quantization`/`--kv-cache-dtype` overrides that contradict it — keep FP8 for the main and indexer KV.
 - **MTP draft is text-only:** the draft model warns it does not receive multimodal embeddings; vision is served by the target model, speculation applies to text.
 - **`--tokenizer-mode qwen4`** is optional; the checkpoint ships `tokenization_qwen4.py` and works with the default tokenizer. Add it only if you see tokenizer errors.
