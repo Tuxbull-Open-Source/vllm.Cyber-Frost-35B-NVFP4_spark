@@ -1,0 +1,48 @@
+# cyberfrost-vllm.service — systemd unit for Cyber-Frost-35B-NVFP4 on DGX Spark
+#
+# Install (adjust paths/user first):
+#   sudo cp vllm.service /etc/systemd/system/cyberfrost-vllm.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cyberfrost-vllm.service
+#   journalctl -u cyberfrost-vllm.service -f
+#
+# Optional memory hardening on unified memory (recommended). Create a slice that
+# bounds the container; the GPU allocation is NOT visible to cgroup memory accounting,
+# so keep an external watchdog/`nvidia-smi` check if you need a hard device ceiling:
+#
+#   # /etc/systemd/system/qwen4native.slice
+#   [Unit]
+#   Description=Cyber-Frost worker containers only
+#   [Slice]
+#   MemoryHigh=36000000000
+#   MemoryMax=82000000000
+#   MemorySwapMax=0
+#
+# then run the container with --cgroup-parent=qwen4native.slice and an `--memory`
+# argument (see MEM_MAX in vllm-serve.sh).
+
+[Unit]
+Description=vLLM Server — Cyber-Frost-35B-NVFP4 (DGX Spark)
+After=network-online.target docker.service
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/vllm.Cyber-Frost-35B-NVFP4_spark
+Environment=PORT=8000
+Environment=HOST=0.0.0.0
+Environment=MAX_MODEL_LEN=524288
+Environment=KV_CACHE_BYTES=8000000000
+Environment=MEM_MAX=82000000000
+ExecStart=/srv/vllm.Cyber-Frost-35B-NVFP4_spark/vllm-serve.sh
+# vLLM needs time to drain before SIGKILL
+TimeoutStopSec=120
+KillSignal=SIGTERM
+SendSIGKILL=no
+Restart=on-failure
+RestartSec=15
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

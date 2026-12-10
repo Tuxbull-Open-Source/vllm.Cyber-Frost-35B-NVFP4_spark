@@ -1,0 +1,8 @@
+# Model weights are downloaded at runtime, never committed.
+models/
+*.safetensors
+*.log
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
