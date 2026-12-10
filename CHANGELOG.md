@@ -18,3 +18,11 @@ All notable changes to this repository are documented here.
 - Clarified image/architecture note: `vllm/vllm-openai:qwen4` is a multi-arch manifest
   (`linux/arm64` + `linux/amd64`); DGX Spark pulls arm64 automatically. Pin the digest or
   a locally re-tagged copy via `IMAGE=`. (Earlier "x86-first / build arm64" wording was imprecise.)
+
+## 2026-12-10 — Make fresh-host setup turnkey
+
+- `download_model.sh`: auto-bootstrap `huggingface_hub` in a local `.venv` when absent; fix
+  the `*.md` ignore that dropped `README-tokenizer.md` (listed in `SHA256SUMS`, so verification
+  failed); skip `dflash2/*` (~754 MB, unused for the vLLM MTP path).
+- Add `preflight.sh` (arch, driver, Docker, NVIDIA Container Toolkit, GPU passthrough, disk).
+- README: add Prerequisites section and preflight step.

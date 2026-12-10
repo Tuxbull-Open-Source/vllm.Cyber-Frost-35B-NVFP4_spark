@@ -33,11 +33,22 @@ preserved. Blackfrost-AI applied Domain Weight Modification (DWM) plus a BF16 Lo
   speculative decoding. Optional systemd unit and a memory-guard slice make it
   reboot-safe.
 
+## Prerequisites (fresh DGX Spark)
+
+- **OS/arch:** DGX OS (Ubuntu 24.04) on **`aarch64`** (Grace Blackwell GB10, `sm_121`).
+- **NVIDIA driver:** a recent 5xx driver (validated on 580.196.07) that supports the CUDA 13 runtime in the image; `nvidia-smi` must report the GPU.
+- **Docker + NVIDIA Container Toolkit** (`nvidia-ctk`) so `docker run --gpus …` works. DGX OS ships both; a bare Ubuntu does not.
+- **Disk:** ~70 GB free (≈47 GB weights + image layers).
+- **Python 3** for the downloader — `download_model.sh` auto-installs `huggingface_hub` into a local `.venv` if it is missing.
+
+Run `bash preflight.sh` to verify all of the above before starting.
+
 ## Quickstart
 
 ```bash
 git clone https://github.com/Tuxbull-Open-Source/vllm.Cyber-Frost-35B-NVFP4_spark.git
 cd vllm.Cyber-Frost-35B-NVFP4_spark
+bash preflight.sh                # arch, driver, docker, GPU passthrough, disk
 bash download_model.sh           # ~47 GB, pinned revision, SHA-256 verified
 bash vllm-serve.sh               # start the container on :8000
 bash test_vllm.sh                # health + text + vision + tools smoke test
@@ -91,7 +102,8 @@ single-stream ~58–160 tok/s, up to ~336 tok/s aggregate at concurrency 16, col
 
 | File | Purpose |
 |------|---------|
-| `download_model.sh` | Download the pinned model via `huggingface_hub` + SHA-256 verify |
+| `download_model.sh` | Download the pinned model via `huggingface_hub` (+ auto-bootstrap) and SHA-256 verify |
+| `preflight.sh` | Read-only checks: arch, driver, docker, NVIDIA toolkit, GPU passthrough, disk |
 | `vllm-serve.sh` | Start vLLM in Docker with all optimized flags |
 | `vllm.service` | Systemd unit (optional memory-guard slice documented inside) |
 | `test_vllm.sh` | API smoke test (models, chat, vision, tools) |
